@@ -24,14 +24,14 @@ SEED = 2026
 RNG = np.random.default_rng(SEED)
 DB_PATH = Path(__file__).parent / "gather.duckdb"
 
-TENANTS = ["Firm A", "Firm B", "Firm C"]
+TENANTS = ["Org A", "Org B", "Org C"]
 MEMBERS_PER_TENANT = 70            # about 210 members total
 MENTOR_SHARE = 0.35
-PRACTICE_AREAS = ["Litigation", "Corporate", "Tax", "IP", "Real Estate", "Employment"]
+DEPARTMENTS = ["Finance", "Operations", "Sales", "Technology", "Human Resources", "Marketing"]
 OFFICES = {"Atlanta": -5, "New York": -5, "Chicago": -6, "Denver": -7, "San Francisco": -8, "London": 0}
 GOALS = ["business development", "leadership", "work-life", "technical depth",
-         "client management", "career pivot", "visibility", "networking"]
-CAREER_STAGES = ["associate", "senior associate", "counsel", "partner"]
+         "stakeholder management", "career pivot", "visibility", "networking"]
+CAREER_STAGES = ["early career", "mid career", "manager", "senior leader"]
 
 PROGRAM_WEEKS = 26                 # one program cycle
 COHORTS = 4                        # historical cohorts per tenant
@@ -44,8 +44,8 @@ TRUE_EFFECTS = {
     "goal_jaccard": -1.6,          # shared goals matter most
     "tenure_gap_ideal": -0.6,      # mentor 5 to 15 years ahead
     "tz_overlap_hours": -0.08,     # per hour of shared working time
-    "same_practice": -0.25,
-    "second_career_both": -0.5,    # both came to law as a second career
+    "same_department": -0.25,
+    "second_career_both": -0.5,    # both came to their industry as a second career
     "same_office": 0.0,            # NO true effect (the heuristic overweights it)
 }
 
@@ -68,7 +68,7 @@ def make_members() -> pd.DataFrame:
                 "member_id": member_id,
                 "tenant": tenant,
                 "role": "mentor" if is_mentor else "mentee",
-                "practice_area": RNG.choice(PRACTICE_AREAS),
+                "department": RNG.choice(DEPARTMENTS),
                 "office": office,
                 "utc_offset": OFFICES[office],
                 "tenure_years": round(tenure, 1),
@@ -103,7 +103,7 @@ def pair_features(mentor: pd.Series, mentee: pd.Series) -> dict:
         "tenure_gap": round(gap, 1),
         "tenure_gap_ideal": float(5 <= gap <= 15),
         "tz_overlap_hours": tz_overlap(mentor["utc_offset"], mentee["utc_offset"]),
-        "same_practice": float(mentor["practice_area"] == mentee["practice_area"]),
+        "same_department": float(mentor["department"] == mentee["department"]),
         "same_office": float(mentor["office"] == mentee["office"]),
         "second_career_both": float(mentor["second_career"] and mentee["second_career"]),
     }

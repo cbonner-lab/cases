@@ -9,10 +9,10 @@ Step 3: Assign mentees to mentors three ways and compare.
              extend as rules grow
 
 Program rules (constraints):
-  - tenant isolation: pairs only within a firm (candidate_scores is already within-tenant)
+  - tenant isolation: pairs only within an organization (candidate_scores is already within-tenant)
   - each mentee gets at most one mentor; matching as many mentees as possible comes first
   - each mentor takes at most MENTOR_CAPACITY mentees
-  - conflict rule: no pair in the same office AND the same practice area
+  - conflict rule: no pair in the same office AND the same department
     (a stand-in for "not in your own reporting line")
 
 Each assignment is then scored two ways:
@@ -46,10 +46,10 @@ MATCH_BONUS = 100.0     # large reward per match, so coverage always beats score
 
 def load_candidates(con) -> pd.DataFrame:
     cands = con.execute("SELECT * FROM candidate_scores").df()
-    # Conflict rule: drop same office + same practice pairs
-    cands = cands[~((cands["same_office"] == 1) & (cands["same_practice"] == 1))].copy()
+    # Conflict rule: drop same office + same department pairs
+    cands = cands[~((cands["same_office"] == 1) & (cands["same_department"] == 1))].copy()
     feat_cols = ["goal_jaccard", "tenure_gap_ideal", "tz_overlap_hours",
-                 "same_practice", "second_career_both", "same_office"]
+                 "same_department", "second_career_both", "same_office"]
     cands["expected_retention"] = [
         (1 - weekly_hazard(dict(zip(feat_cols, row)))) ** PROGRAM_WEEKS
         for row in cands[feat_cols].itertuples(index=False)
@@ -111,7 +111,7 @@ def solve_ilp(c: pd.DataFrame, score: str) -> pd.DataFrame:
 def check_rules(a: pd.DataFrame) -> None:
     assert a["mentee_id"].is_unique, "a mentee was matched twice"
     assert a.groupby("mentor_id").size().max() <= MENTOR_CAPACITY, "mentor over capacity"
-    assert not ((a["same_office"] == 1) & (a["same_practice"] == 1)).any(), "conflict rule broken"
+    assert not ((a["same_office"] == 1) & (a["same_department"] == 1)).any(), "conflict rule broken"
 
 
 def main():

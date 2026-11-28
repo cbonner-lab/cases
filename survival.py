@@ -32,7 +32,7 @@ from pairs import check_rules, load_candidates, solve_ilp  # noqa: E402
 from score import heuristic_score  # noqa: E402
 
 FEATURES = ["goal_jaccard", "tenure_gap_ideal", "tz_overlap_hours",
-            "same_practice", "same_office", "second_career_both"]
+            "same_department", "same_office", "second_career_both"]
 HOLDOUT_COHORT = 4
 MIN_MATCHES = 30   # evidence rule: a yes/no input needs at least this many matches on each side
 
@@ -48,7 +48,7 @@ def load_person_period(con) -> pd.DataFrame:
         SELECT w.match_id, w.week, w.dropped::INT AS dropped,
                m.cohort, m.mentor_id, m.mentee_id, m.tenant,
                m.goal_jaccard, m.tenure_gap_ideal, m.tz_overlap_hours,
-               m.same_practice, m.same_office, m.second_career_both
+               m.same_department, m.same_office, m.second_career_both
         FROM match_weeks w JOIN matches m USING (match_id)
     """).df()
     pp["phase"] = phase(pp["week"])

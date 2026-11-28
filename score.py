@@ -25,7 +25,7 @@ from generate import DB_PATH, pair_features  # noqa: E402
 HEURISTIC_WEIGHTS = {
     "goal_jaccard": 0.30,
     "same_office": 0.30,
-    "same_practice": 0.20,
+    "same_department": 0.20,
     "tenure_gap_ideal": 0.10,
     "tz_overlap_hours": 0.10 / 8,     # scaled so 8 hours of overlap = 0.10
     "second_career_both": 0.0,        # not used today
