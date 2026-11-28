@@ -1,0 +1,8 @@
+duckdb>=1.0
+numpy>=1.26
+pandas>=2.0
+# for later steps
+pulp>=2.8,<3          # 3.x+ dropped the bundled CBC solver and changed syntax
+ortools>=9.10
+scipy>=1.11
+statsmodels>=0.14
